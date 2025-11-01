@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>System Login</title>
+ <style>
+  /* General body */
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #e0eaff, #f4f4f9);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+  }
+
+  /* Header */
+  header {
+    position: absolute;
+    top: 0;
+  width: 100%;
+    padding: 25px 0;
+    text-align: center;
+    background: #007bff;
+    color: white;
+    font-size: 20px;
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+
+  /* Container */
+  .login-container {
+    background: #ffffff;
+    padding: 30px 25px;
+    border-radius: 15px;
+    box-shadow: 0 12px 25px rgba(0,0,0,0.12);
+    width: 360px;
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .login-container:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 30px rgba(0,0,0,0.18);
+  }
+
+  /* Heading */
+  .login-container h2 {
+    margin-bottom: 25px;
+    color: #333;
+    font-weight: 700;
+    font-size: 24px;
+  }
+
+  /* Form groups */
+  .form-group {
+    margin-bottom: 18px;
+    text-align: left;
+  }
+  .form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: #555;
+    font-size: 14px;
+  }
+  .form-group input,
+  .form-group select {
+    width: 90%;
+    padding: 12px 14px;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    font-size: 15px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .form-group input:focus,
+  .form-group select:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 6px rgba(0,123,255,0.3);
+    outline: none;
+  }
+
+  /* Button */
+  .btn {
+    width: 100%;
+    padding: 12px 0;
+    background: linear-gradient(90deg, #007bff, #0056b3);
+    border: none;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .btn:hover {
+    background: linear-gradient(90deg, #0056b3, #003f7f);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+  }
+
+  /* Messages */
+  .error {
+    color: #dc3545;
+    margin-top: 10px;
+    font-weight: 500;
+  }
+  .success {
+    color: #28a745;
+    margin-top: 10px;
+    font-weight: 500;
+  }
+
+  /* Responsive */
+  @media (max-width: 400px) {
+    .login-container {
+      width: 90%;
+      padding: 25px 15px;
+    }
+    header {
+      font-size: 18px;
+    }
+   
+  }
+</style>
+</head>
+<body>
+ <header>Welcome to School Management System</header>
+  <div class="login-container">
+    <h2>System Login</h2>
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="userType">Login As</label>
+        <select id="userType" required>
+          <option value="">Select Role</option>
+          <option value="Admin">Admin</option>
+          <option value="teacher">Teacher</option>
+          <option value="director">Director</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="Enter email" required>
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Enter password" required>
+      </div>
+      <button type="submit" class="btn">Login</button>
+      <div id="message"></div>
+    </form>
+  </div>
+
+<script>
+const loginForm = document.getElementById("loginForm");
+const messageDiv = document.getElementById("message");
+
+loginForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value.trim();
+  const userType = document.getElementById("userType").value;
+
+  if (!userType) {
+    messageDiv.innerHTML = "<p class='error'>Please select a user type.</p>";
+    return;
+  }
+
+  try {
+    let loginUrl = "";
+
+    // Decide API endpoint based on user type
+    switch(userType) {
+      case "Admin":
+        loginUrl = "http://localhost:8000/api/adminModel/login";
+        break;
+      case "teacher":
+        loginUrl = "http://localhost:8000/api/teacherAttendanceModel/login";
+        break;
+      case "director":
+        loginUrl = "http://localhost:8000/api/userAdmisModel/loginUserAd"; // adjust if needed
+        break;
+      default:
+        messageDiv.innerHTML = "<p class='error'>Invalid user type</p>";
+        return;
+    }
+
+    const res = await fetch(loginUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      messageDiv.innerHTML = `<p class="error">${data.error || "Login failed"}</p>`;
+      return;
+    }
+
+    // Save user info and type manually
+    localStorage.setItem("user", JSON.stringify(data.user));
+    localStorage.setItem("userType", userType.toLowerCase()); // admin/teacher/director
+
+    messageDiv.innerHTML = `<p class="success">${data.message || "Login successful"}</p>`;
+
+    // Redirect to dashboard
+    window.location.href = "admin1.html";
+
+  } catch (err) {
+    console.error("Login error:", err);
+    messageDiv.innerHTML = "<p class='error'>Something went wrong. Please try again.</p>";
+  }
+});
+</script>
+
+
+
+
+</body>
+</html>

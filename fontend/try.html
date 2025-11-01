@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Course Viewer</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+       
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    .course-list, .course-detail {
+      display: none;
+    }
+
+    .active {
+      display: block;
+    }
+   
+
+    .course-card {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .course-card:hover {
+      background: #eaeaea;
+    }
+
+    .lesson {
+      margin-left: 20px;
+      padding: 5px;
+      cursor: pointer;
+      color: #333;
+    }
+
+    .lesson:hover {
+      text-decoration: underline;
+    }
+
+    video {
+      width: 100%;
+      margin-top: 15px;
+    }
+
+    h3 {
+      margin-top: 15px;
+    }
+
+    .back-btn {
+      margin-bottom: 15px;
+      cursor: pointer;
+      color: blue;
+    }
+
+    .chapter {
+      margin-top: 15px;
+      background: #ddd;
+      padding: 10px;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    .lessons-container {
+      display: none;
+      background: #f9f9f9;
+      padding: 10px;
+      border-left: 3px solid #666;
+    }
+
+    .chapter.open + .lessons-container {
+      display: block;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Course List Page -->
+    <div id="courseListPage" class="course-list active">
+      <h2>Available Courses</h2>
+      <div id="courseList"></div>
+    </div>
+
+    <!-- Course Detail Page -->
+    <div id="courseDetailPage" class="course-detail">
+      <span class="back-btn" onclick="goBack()">← Back to Course List</span>
+      <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+
+        <!-- Sidebar -->
+        <div style="flex: 1;">
+          <div id="lessonList"></div>
+        </div>
+
+        <!-- Main Video -->
+        <div style="flex: 2;">
+          <h3 id="lessonTitle">Select a lesson to start</h3>
+          <video id="videoPlayer" controls>
+            <source id="videoSource" src="" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const courseData = [
+      {
+        title: "mathematical",
+        icon: "fa-brands fa-physics",
+        chapters: [
+          {
+            title: "chapter:1",
+            lessons: [
+              { title: "What is HTML?", video: "abdi.mp4" },
+              { title: "HTML Tags", video: "abdi.mp4" }
+            ]
+          },
+          {
+            title: "chapter:2",
+            lessons: [
+              { title: "CSS Selectors", video: "abdi.mp4" },
+              { title: "Box Model", video: "abdi.mp4" }
+            ]
+          }
+        ]
+      },
+      {
+        title: "physics",
+        icon: "fa-brands fa-math",
+        chapters: [
+          {
+            title: "chapter:1",
+            lessons: [
+              { title: "Intro to JS", video: "abdi.mp4" },
+              { title: "Variables", video: "abdi.mp4" }
+            ]
+          },
+          {
+            title: "chapter:2",
+            lessons: [
+              { title: "DOM Basics", video: "abdi.mp4" },
+              { title: "Events", video: "abdi.mp4" }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const courseList = document.getElementById('courseList');
+    courseData.forEach((course, index) => {
+      const card = document.createElement('div');
+      card.className = 'course-card';
+      card.innerHTML = `<h3>${course.title}</h3>`;
+      card.onclick = () => showCourse(index);
+      courseList.appendChild(card);
+    });
+
+    function showCourse(index) {
+      document.getElementById('courseListPage').classList.remove('active');
+      document.getElementById('courseDetailPage').classList.add('active');
+
+      const lessonList = document.getElementById('lessonList');
+      lessonList.innerHTML = `<h2>${courseData[index].title}</h2>`;
+
+      courseData[index].chapters.forEach((chap, chapIndex) => {
+        const chapTitle = document.createElement('div');
+        chapTitle.className = 'chapter';
+        chapTitle.innerText = chap.title;
+        chapTitle.onclick = function () {
+          this.classList.toggle('open');
+          this.nextSibling.classList.toggle('show');
+        };
+
+        const lessonContainer = document.createElement('div');
+        lessonContainer.className = 'lessons-container';
+
+        chap.lessons.forEach(lesson => {
+          const div = document.createElement('div');
+          div.className = 'lesson';
+          div.innerText = lesson.title;
+          div.onclick = () => playLesson(lesson.title, lesson.video);
+          lessonContainer.appendChild(div);
+        });
+
+        lessonList.appendChild(chapTitle);
+        lessonList.appendChild(lessonContainer);
+      });
+    }
+
+    function playLesson(title, videoUrl) {
+      document.getElementById('lessonTitle').innerText = title;
+      const player = document.getElementById('videoPlayer');
+      const source = document.getElementById('videoSource');
+      source.src = videoUrl;
+      player.load();
+      player.play();
+    }
+
+    function goBack() {
+      document.getElementById('courseListPage').classList.add('active');
+      document.getElementById('courseDetailPage').classList.remove('active');
+    }
+  </script>
+
+</body>
+</html>
